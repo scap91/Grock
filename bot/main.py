@@ -1,11 +1,13 @@
 """
-Grock — Regime-aware multi-strategy bot
-- Strategies switch by market regime (trend / range / high vol)
+Grock — Regime-aware multi-strategy bot + Trader Desk
+- Specialist pool (Data / Long / Short / Neutral / X Sentiment) → Chief
+- Strategies are vote inputs to deciders; Chief + RiskManager decide
 - ATR trailing exit (adaptive to volatility) + break-even
 - Full equity compounding; leverage 7x is notional ceiling (Grok walk-forward freeze)
 - Multi-asset ready
 - Paper default start: PAPER_BALANCE=1000 USDT (user preference; published
   walk-forward/IS-OOS used 10000 start equity)
+- Educational / research software; past backtests do not guarantee future results
 """
 
 import json
@@ -15,6 +17,8 @@ import pandas as pd
 import numpy as np
 from dotenv import load_dotenv
 
+from agents import Chief, ChiefConfig, SentimentResearcher
+from agents.strategy_inputs import default_strategy_pool
 from core.exchange import BitgetClient
 from core.market_data import load_history
 from core.regime import RegimeDetector, Regime
@@ -86,7 +90,7 @@ class GrockBot:
         self.regime_detector = RegimeDetector()
         self.sentiment = XSentiment(self.state_dir)
 
-        # Strategy pools
+        # Legacy regime pools (kept for reference / dashboard); Desk votes use default_strategy_pool
         self.trend_pool = [
             DonchianBreakoutStrategy(20, sl_pct=0.05, tp_pct=0.15),
             DonchianBreakoutStrategy(55, sl_pct=0.06, tp_pct=0.18),
@@ -103,14 +107,28 @@ class GrockBot:
             SMACrossStrategy(12, 50, sl_pct=0.06, tp_pct=0.12),
         ]
 
+        self.use_desk = os.getenv("USE_TRADER_DESK", "1") != "0"
+        self.desk = Chief(
+            self.risk,
+            config=ChiefConfig(
+                theta=float(os.getenv("DESK_THETA", "0.28")),
+                sentiment_veto=os.getenv("DESK_SENTIMENT_VETO", "1") != "0",
+                sentiment_size_cap=float(os.getenv("DESK_SENTIMENT_SIZE_CAP", "0.5")),
+            ),
+            sentiment_researcher=SentimentResearcher(self.sentiment, fail_open=True),
+            leverage=self.leverage,
+            strategies=default_strategy_pool(),
+        )
+
         self.positions = {}  # symbol -> Position
         self.journal = []
         self._halt_key = None
         self.peak_equity = self.equity
         self.peak_dd_halt = float(os.getenv("PEAK_DD_HALT", "0.25"))
         logger.info(
-            f"Grock Regime-Aware | mode={self.mode} lev={self.leverage}x "
-            f"ATR_trail={self.atr_mult} symbols={len(self.symbols)} TF={self.timeframe}"
+            f"Grock Trader Desk | mode={self.mode} lev={self.leverage}x "
+            f"ATR_trail={self.atr_mult} symbols={len(self.symbols)} TF={self.timeframe} "
+            f"desk={'on' if self.use_desk else 'off'} paper_bal={self.equity:.0f}"
         )
 
     def note(self, symbol, action, detail):
@@ -270,6 +288,11 @@ class GrockBot:
         if not can:
             return
 
+        if self.use_desk:
+            self._try_open_desk(symbol, df, equity)
+            return
+
+        # Legacy first-signal path (USE_TRADER_DESK=0)
         regime = self.regime_detector.detect(df)
         atr = calc_atr(df)
         pool = self.pool_for(regime)
@@ -318,6 +341,50 @@ class GrockBot:
                 f"{strat.name} | regime={regime.value} | lev={self.leverage}x"
             )
             break
+
+    def _try_open_desk(self, symbol, df, equity):
+        """Chief aggregation: specialists → TradeDecision (paper defaults)."""
+        peak_block = self._peak_blocks(equity)
+        decision = self.desk.decide(
+            symbol,
+            df,
+            equity,
+            peak_blocked=peak_block,
+            force_stale=self._stale(df),
+            refresh_sentiment=False,  # refreshed once per loop in run_once
+            allow_open=True,
+        )
+        if decision.action != "open" or decision.side == "flat" or decision.size <= 0:
+            if "sentiment_veto" in (decision.reason or ""):
+                self.note_once(symbol, "VETO", decision.reason)
+                logger.info(f"{symbol} desk veto: {decision.reason}")
+            return
+
+        side = "buy" if decision.side == "long" else "sell"
+        try:
+            self.client.create_order(symbol, side, decision.size, "market")
+            self.client.set_leverage(symbol, self.leverage)
+        except Exception as e:
+            logger.warning(f"Open error {symbol}: {e}")
+            return
+
+        regime = (decision.opinions.get("data").features or {}).get("regime", "unknown") if decision.opinions.get("data") else "unknown"
+        self.positions[symbol] = Position(
+            decision.side,
+            decision.entry_price,
+            decision.size,
+            decision.stop_loss,
+            decision.take_profit or decision.entry_price,
+            "trader_desk",
+            str(regime),
+        )
+        self.risk.register_open()
+        self.note(symbol, "APERTURA", f"{decision.side} desk")
+        logger.success(
+            f"OPENED {symbol} {decision.side.upper()} | qty={decision.size:.4f} | "
+            f"SL={decision.stop_loss:.4f} | trader_desk | regime={regime} | "
+            f"lev={self.leverage}x | {decision.reason}"
+        )
 
     def _stale(self, df) -> bool:
         last = df["timestamp"].iloc[-1]
