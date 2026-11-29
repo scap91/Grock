@@ -51,19 +51,20 @@ Edge Score =
 
 Solo strategie con abbastanza trade vengono considerate.
 
-## Default live path (after sync)
-
-The bot defaults to Donchian / SMA / EMA families that ranked positive in
-`backtest/results/long_term_core.csv`. RSI mean reversion and Bollinger are
-kept as research modules only — not in the default pools.
-
-See `docs/NEXT_STEPS.md` for walk-forward, regime-filter enforcement, and
-fee-aware sizing before any live size increase.
-
 ## Prossimi passi consigliati
 
 - Walk-forward optimization
 - Out-of-sample testing
-- Regime filter (trend vs range) enforced in backtests the same way as live
+- Regime filter (trend vs range)
 - Monte Carlo sui trade
-- Fee / funding-aware sizing checks
+- Integrazione automatica delle top strategie nel bot live
+
+
+## Newer validation entrypoints
+
+- `python -m backtest.run_walkforward` → `backtest/results/walkforward.json`
+- `python -m backtest.run_regime_screen` → `regime_screen.json`
+- `python -m backtest.run_is_oos` → `is_oos_report.json`
+- `python -m backtest.run_compound` / `run_cross` / `run_oos_poly` → matching JSON reports
+
+Default live/paper path still excludes RSI mean reversion. See `docs/NEXT_STEPS.md`.

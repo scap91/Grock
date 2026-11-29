@@ -65,8 +65,8 @@ class RegimeDetector:
         mapping = {
             Regime.TREND_UP: ["ema_trend", "sma_cross", "macd_momentum", "donchian_breakout"],
             Regime.TREND_DOWN: ["ema_trend", "sma_cross", "macd_momentum", "donchian_breakout"],
-            Regime.RANGE: ["rsi_mean_reversion", "bollinger_breakout"],
+            Regime.RANGE: ["donchian_breakout", "sma_cross"],
             Regime.HIGH_VOL: ["donchian_breakout", "bollinger_breakout"],
-            Regime.UNKNOWN: ["sma_cross", "rsi_mean_reversion"],
+            Regime.UNKNOWN: ["sma_cross", "donchian_breakout"],
         }
         return mapping.get(regime, [])

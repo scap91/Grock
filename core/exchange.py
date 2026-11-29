@@ -76,6 +76,9 @@ class BitgetClient:
                 "price": price,
             }
 
+        if os.getenv("LIVE_CONFIRM", "") != "YES":
+            raise RuntimeError("Live bloccato: serve LIVE_CONFIRM=YES, il paper resta il default")
+
         return self.exchange.create_order(
             symbol=symbol,
             type=order_type,

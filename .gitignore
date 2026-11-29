@@ -20,7 +20,10 @@ build/
 config/.env
 *.pem
 
-# Logs & runtime
+# Paper / runtime state
+data/paper_state.json
+data/pause.json
+data/x_sentiment.json
 logs/
 *.log
 

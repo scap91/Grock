@@ -1,22 +1,25 @@
 """
 Grock — Regime-aware multi-strategy bot
 
-Default strategy path matches families with positive edge in
-backtest/results/long_term_core.csv and portfolio_summary.csv:
-  Donchian 20/55, SMA 12/50, SMA 8/50, EMA 12/50.
+Default path matches positive families in long_term_core.csv /
+portfolio_summary.csv: Donchian 20/55, SMA 12/50, SMA 8/50, EMA 12/50.
 
-RSI mean reversion and Bollinger breakout are NOT in the default pools
-(negative long-term net PnL in the same CSVs). Past backtests do not
-guarantee live results — paper mode is the default.
+RSI mean reversion is NOT in the default pools (negative long-term PnL).
+Paper mode is default; past backtests do not guarantee live results.
 """
 
-import os, time
+import json
+import os
+import time
 import pandas as pd
 import numpy as np
 from dotenv import load_dotenv
 
 from core.exchange import BitgetClient
+from core.market_data import load_history
 from core.regime import RegimeDetector, Regime
+from core.x_sentiment import XSentiment
+from dashboard.phone_server import serve
 from risk.manager import RiskManager, RiskConfig
 from strategies.donchian_breakout import DonchianBreakoutStrategy
 from strategies.sma_cross import SMACrossStrategy
@@ -61,10 +64,8 @@ class GrockBot:
             "SYMBOLS",
             "BTC/USDT:USDT,ETH/USDT:USDT,SOL/USDT:USDT,XRP/USDT:USDT,DOGE/USDT:USDT,AVAX/USDT:USDT"
         ).split(",") if s.strip()]
-        # Daily is the validated edge TF in long_term_core.csv
-        self.timeframe = os.getenv("TIMEFRAME", "1d")
-        # Paper-safe default (3x). leverage_sweep.csv shows returns scale with
-        # leverage, but gap/liquidation risk does too — keep low until validated live.
+        self.timeframe = os.getenv("TIMEFRAME", "1d")  # daily is validated edge
+        # Paper-safe default (3x). Raise only intentionally; capped by MAX_LEVERAGE.
         self.leverage = int(os.getenv("LEVERAGE", 3))
         max_lev = int(os.getenv("MAX_LEVERAGE", 5))
         if self.leverage > max_lev:
@@ -72,10 +73,14 @@ class GrockBot:
             self.leverage = max_lev
 
         # Adaptive exits (ATR trail + break-even)
-        self.atr_mult = float(os.getenv("ATR_TRAIL_MULT", 2.5))
+        self.atr_mult = float(os.getenv("ATR_TRAIL_MULT", 2.5))  # chandelier-style
         self.be_atr_mult = float(os.getenv("BE_ATR_MULT", 1.0))
 
         self.client = BitgetClient(mode=self.mode)
+        self.data_dir = os.getenv("DATA_DIR", "")
+        self.state_dir = os.getenv("STATE_DIR", "data")
+        os.makedirs(self.state_dir, exist_ok=True)
+        self.equity = self._load_equity()
         self.risk = RiskManager(RiskConfig(
             max_risk_per_trade=float(os.getenv("MAX_RISK_PER_TRADE", 0.01)),
             max_daily_loss=float(os.getenv("MAX_DAILY_LOSS", 0.03)),
@@ -83,9 +88,9 @@ class GrockBot:
             max_leverage=max_lev,
         ))
         self.regime_detector = RegimeDetector()
+        self.sentiment = XSentiment(self.state_dir)
 
-        # Strategy pools — proven trend-following families only.
-        # Priority roughly follows long_term_core edge_score / OOS strength.
+        # Strategy pools — proven trend-following families only (no RSI default).
         self.trend_pool = [
             DonchianBreakoutStrategy(20, sl_pct=0.05, tp_pct=0.15),
             DonchianBreakoutStrategy(55, sl_pct=0.06, tp_pct=0.18),
@@ -93,8 +98,7 @@ class GrockBot:
             SMACrossStrategy(8, 50, sl_pct=0.05, tp_pct=0.12),
             EMATrendStrategy(12, 50, sl_pct=0.05, tp_pct=0.12),
         ]
-        # Range: still use breakout/cross entries that showed multi-asset edge;
-        # do not fall back to RSI mean reversion (negative in long_term_core).
+        # Range: breakout/cross only — RSI mean reversion excluded (negative in long_term_core).
         self.range_pool = [
             DonchianBreakoutStrategy(20, sl_pct=0.05, tp_pct=0.12),
             SMACrossStrategy(12, 50, sl_pct=0.05, tp_pct=0.12),
@@ -107,10 +111,59 @@ class GrockBot:
         ]
 
         self.positions = {}  # symbol -> Position
+        self.journal = []
+        self._halt_key = None
+        self.peak_equity = self.equity
+        self.peak_dd_halt = float(os.getenv("PEAK_DD_HALT", "0.25"))
         logger.info(
             f"Grock Regime-Aware | mode={self.mode} lev={self.leverage}x "
             f"ATR_trail={self.atr_mult} symbols={len(self.symbols)} TF={self.timeframe}"
         )
+
+    def note(self, symbol, action, detail):
+        row = {
+            "ts": pd.Timestamp.now(tz="UTC").isoformat(),
+            "symbol": symbol,
+            "action": action,
+            "detail": detail,
+        }
+        self.journal.append(row)
+        self.journal = self.journal[-40:]
+
+    def note_once(self, symbol, action, detail):
+        for row in self.journal[-20:]:
+            if row["symbol"] == symbol and row["action"] == action and row["detail"] == detail:
+                return
+        self.note(symbol, action, detail)
+
+    def _pause_path(self):
+        return os.path.join(self.state_dir, "pause.json")
+
+    def is_paused(self) -> bool:
+        try:
+            with open(self._pause_path()) as fh:
+                return bool(json.load(fh).get("paused"))
+        except (OSError, ValueError, KeyError):
+            return False
+
+    def set_paused(self, paused: bool) -> None:
+        with open(self._pause_path(), "w") as fh:
+            json.dump({"paused": bool(paused)}, fh)
+        self.note("*", "PAUSA" if paused else "RIPRESA", "dal telefono")
+
+    def snapshot(self) -> dict:
+        cache = self.sentiment._cache or {}
+        return {
+            "mode": self.mode,
+            "paused": self.is_paused(),
+            "equity": self.equity,
+            "positions": [
+                {"symbol": s, "side": p.side, "qty": round(p.qty, 4), "strategy": p.strategy}
+                for s, p in self.positions.items()
+            ],
+            "journal": self.journal[-12:],
+            "sentiment": cache.get("items") or [],
+        }
 
     def pool_for(self, regime):
         if regime in (Regime.TREND_UP, Regime.TREND_DOWN):
@@ -121,9 +174,43 @@ class GrockBot:
             return self.highvol_pool
         return self.trend_pool
 
+    def _state_path(self):
+        return os.path.join(self.state_dir, "paper_state.json")
+
+    def _load_equity(self):
+        path = self._state_path()
+        if self.mode == "paper" and os.path.exists(path):
+            try:
+                import json
+                return float(json.load(open(path))["equity"])
+            except (OSError, ValueError, KeyError):
+                pass
+        return float(os.getenv("PAPER_BALANCE", 1000))
+
+    def _save_equity(self):
+        if self.mode != "paper":
+            return
+        import json
+        with open(self._state_path(), "w") as fh:
+            json.dump({"equity": round(self.equity, 4)}, fh)
+
     def get_equity(self):
+        if self.mode == "paper":
+            return self.equity
         bal = self.client.fetch_balance()
         return float(bal.get("USDT", {}).get("total", 1000))
+
+    def _bars(self, symbol):
+        if self.timeframe in ("1d", "1D"):
+            start_ms = int((pd.Timestamp.now(tz="UTC").timestamp() - 200 * 86400) * 1000)
+            frame, _source = load_history(symbol, start_ms, self.data_dir or None, self.state_dir, allow_public=True)
+            return frame.tail(160).reset_index(drop=True)
+        ohlcv = self.client.fetch_ohlcv(symbol, self.timeframe, limit=160)
+        if not ohlcv:
+            return None
+        df = pd.DataFrame(ohlcv, columns=["timestamp", "open", "high", "low", "close", "volume"])
+        df["timestamp"] = pd.to_datetime(df["timestamp"], unit="ms")
+        return df
 
     def manage_exit(self, symbol, df):
         pos = self.positions.get(symbol)
@@ -166,12 +253,20 @@ class GrockBot:
 
     def _close(self, symbol, reason, price):
         pos = self.positions[symbol]
+        if pos.side == "long":
+            pnl = (price - pos.entry) * pos.qty
+        else:
+            pnl = (pos.entry - price) * pos.qty
+        fee = (pos.entry + price) * pos.qty * 0.0006
+        self.equity += pnl - fee
+        self._save_equity()
         side = "sell" if pos.side == "long" else "buy"
         try:
             self.client.create_order(symbol, side, pos.qty, "market")
         except Exception as e:
             logger.warning(f"Close order error {symbol}: {e}")
         logger.success(f"CLOSED {symbol} {pos.side} | {reason} @ {price:.4f} | {pos.strategy}")
+        self.note(symbol, "CHIUSURA", f"{pos.side} {reason}")
         self.risk.register_close()
         del self.positions[symbol]
 
@@ -203,6 +298,12 @@ class GrockBot:
             if qty <= 0:
                 continue
 
+            allowed, why = self.sentiment.allows(symbol, sig.side)
+            if not allowed:
+                logger.info(f"{symbol} skip {sig.side}: {why}")
+                self.note_once(symbol, "VETO", f"{sig.side}: {why}")
+                continue
+
             side = "buy" if sig.side == "long" else "sell"
             try:
                 self.client.create_order(symbol, side, qty, "market")
@@ -218,33 +319,65 @@ class GrockBot:
                 sig.side, sig.entry_price, qty, sig.stop_loss, tp, strat.name, regime.value
             )
             self.risk.register_open()
+            self.note(symbol, "APERTURA", f"{sig.side} {strat.name}")
             logger.success(
                 f"OPENED {symbol} {sig.side.upper()} | qty={qty:.4f} | SL={sig.stop_loss:.4f} | "
                 f"{strat.name} | regime={regime.value} | lev={self.leverage}x"
             )
             break
 
+    def _stale(self, df) -> bool:
+        last = df["timestamp"].iloc[-1]
+        if getattr(last, "tzinfo", None) is None:
+            last = last.tz_localize("UTC")
+        return pd.Timestamp.now(tz="UTC") - last > pd.Timedelta(hours=36)
+
+    def _peak_blocks(self, equity: float) -> bool:
+        if self.peak_dd_halt <= 0:
+            return False
+        self.peak_equity = max(self.peak_equity, equity)
+        if self.peak_equity <= 0:
+            return False
+        return (equity - self.peak_equity) / self.peak_equity <= -self.peak_dd_halt
+
     def run_once(self):
         equity = self.get_equity()
         self.risk.reset_daily_if_needed(equity)
         self.risk.update_daily_pnl(equity)
+        self.sentiment.refresh_if_stale()
+        phone_pause = self.is_paused()
+        peak_block = self._peak_blocks(equity)
+        if self.risk.paused:
+            self.note_once("*", "HALT", self.risk.pause_reason or "perdita giornaliera")
+        if peak_block:
+            self.note_once("*", "HALT", "drawdown dal picco: nuove entrate ferme")
 
         for symbol in self.symbols:
             try:
-                ohlcv = self.client.fetch_ohlcv(symbol, self.timeframe, limit=120)
-                if not ohlcv or len(ohlcv) < 60:
+                df = self._bars(symbol)
+                if df is None or len(df) < 60:
                     continue
-                df = pd.DataFrame(ohlcv, columns=["timestamp", "open", "high", "low", "close", "volume"])
-                df["timestamp"] = pd.to_datetime(df["timestamp"], unit="ms")
 
                 if symbol in self.positions:
                     self.manage_exit(symbol, df)
-                else:
-                    self.try_open(symbol, df, equity)
+                    continue
+                if phone_pause or self.risk.paused or peak_block:
+                    continue
+                if self._stale(df):
+                    self.note_once(symbol, "DATI", "candela troppo vecchia, nessuna entrata")
+                    continue
+                self.try_open(symbol, df, equity)
             except Exception as e:
                 logger.exception(f"{symbol}: {e}")
 
     def run(self, interval=60):
+        try:
+            serve(self)
+            logger.info(f"Pagina telefono sulla porta {os.getenv('DASHBOARD_PORT', '8501')}")
+        except OSError as exc:
+            logger.warning(f"Pagina telefono non avviata: {exc}")
+        if self.is_paused():
+            self.note_once("*", "PAUSA", "nuove entrate ferme, le uscite restano attive")
         logger.info("Loop started — regime-aware + ATR trail + paper-safe defaults")
         while True:
             try:

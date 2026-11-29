@@ -1,0 +1,210 @@
+{
+  "universe": 16,
+  "not_tested": [
+    "Market making e flusso ordini: servono i book, qui ci sono solo candele.",
+    "Opzioni e volatilit\u00e0 implicita: niente catena opzioni.",
+    "Carry e funding: lo storico del funding non \u00e8 nel campione.",
+    "Arbitraggio tra due mercati: c\u2019\u00e8 un solo exchange."
+  ],
+  "split": {
+    "is_start": "2021-05-28",
+    "is_end": "2025-11-26",
+    "oos_start": "2025-11-27",
+    "oos_end": "2026-11-27"
+  },
+  "regime_share": {
+    "trend_up": 0.231,
+    "trend_down": 0.388,
+    "range": 0.284,
+    "high_vol": 0.083,
+    "unknown": 0.014
+  },
+  "selection": "In sample, almeno 30 trade, profit factor almeno 1,10, R medio positivo, su almeno 4 monete. Nessuna griglia di parametri.",
+  "regimes": {
+    "trend_up": {
+      "label": "Trend su",
+      "choice_key": "donchian_20__align",
+      "choice": "Donchian 20, solo col trend",
+      "is": {
+        "n": 79,
+        "avg_r": 1.04,
+        "pf": 3.54,
+        "sum_r": 82.2,
+        "symbols_positive": 6
+      },
+      "oos": {
+        "n": 20,
+        "avg_r": 0.418,
+        "pf": 1.9,
+        "sum_r": 8.37
+      },
+      "qualified": [
+        {
+          "label": "Donchian 20, solo col trend",
+          "n": 79,
+          "avg_r": 1.04,
+          "pf": 3.54
+        },
+        {
+          "label": "Donchian 20",
+          "n": 83,
+          "avg_r": 1.01,
+          "pf": 3.51
+        },
+        {
+          "label": "Bollinger, rottura, solo col trend",
+          "n": 77,
+          "avg_r": 0.88,
+          "pf": 3.22
+        },
+        {
+          "label": "Keltner 20, rottura",
+          "n": 69,
+          "avg_r": 0.943,
+          "pf": 3.14
+        }
+      ]
+    },
+    "trend_down": {
+      "label": "Trend gi\u00f9",
+      "choice_key": "rsi_rev_14",
+      "choice": "RSI 14, ritorno",
+      "is": {
+        "n": 158,
+        "avg_r": 0.725,
+        "pf": 2.81,
+        "sum_r": 114.51,
+        "symbols_positive": 6
+      },
+      "oos": {
+        "n": 37,
+        "avg_r": 0.085,
+        "pf": 1.16,
+        "sum_r": 3.15
+      },
+      "qualified": [
+        {
+          "label": "RSI 14, ritorno",
+          "n": 158,
+          "avg_r": 0.725,
+          "pf": 2.81
+        },
+        {
+          "label": "Momentum 90 giorni",
+          "n": 83,
+          "avg_r": 0.584,
+          "pf": 2.65
+        },
+        {
+          "label": "Momentum 90 giorni, solo col trend",
+          "n": 51,
+          "avg_r": 0.419,
+          "pf": 2.48
+        },
+        {
+          "label": "RSI 10, ritorno",
+          "n": 167,
+          "avg_r": 0.502,
+          "pf": 2.36
+        }
+      ]
+    },
+    "range": {
+      "label": "Range",
+      "choice_key": "macd",
+      "choice": "MACD",
+      "is": {
+        "n": 122,
+        "avg_r": 0.424,
+        "pf": 2.11,
+        "sum_r": 51.73,
+        "symbols_positive": 5
+      },
+      "oos": {
+        "n": 31,
+        "avg_r": 1.323,
+        "pf": 5.33,
+        "sum_r": 41.01
+      },
+      "qualified": [
+        {
+          "label": "MACD",
+          "n": 122,
+          "avg_r": 0.424,
+          "pf": 2.11
+        },
+        {
+          "label": "Momentum 30 giorni",
+          "n": 182,
+          "avg_r": 0.447,
+          "pf": 2.09
+        },
+        {
+          "label": "RSI 14, ritorno",
+          "n": 108,
+          "avg_r": 0.49,
+          "pf": 2.06
+        },
+        {
+          "label": "RSI 50, momentum",
+          "n": 168,
+          "avg_r": 0.379,
+          "pf": 1.9
+        }
+      ]
+    },
+    "high_vol": {
+      "label": "Alta volatilit\u00e0",
+      "choice_key": "flat",
+      "choice": "Stare fermi",
+      "is": null,
+      "oos": {
+        "n": 0,
+        "avg_r": 0.0,
+        "pf": null,
+        "sum_r": 0.0
+      },
+      "qualified": []
+    }
+  },
+  "books": {
+    "current": {
+      "in_sample": {
+        "return_pct": 88.77,
+        "end_equity": 18876.96,
+        "max_drawdown_pct": -25.7,
+        "sharpe": 0.66,
+        "trades": 545,
+        "profit_factor": 1.29
+      },
+      "out_of_sample": {
+        "return_pct": 51.72,
+        "end_equity": 15172.44,
+        "max_drawdown_pct": -14.34,
+        "sharpe": 1.44,
+        "trades": 109,
+        "profit_factor": 1.91
+      }
+    },
+    "chosen": {
+      "in_sample": {
+        "return_pct": 416.9,
+        "end_equity": 51690.26,
+        "max_drawdown_pct": -17.52,
+        "sharpe": 1.64,
+        "trades": 358,
+        "profit_factor": 1.99
+      },
+      "out_of_sample": {
+        "return_pct": 28.21,
+        "end_equity": 12820.75,
+        "max_drawdown_pct": -14.13,
+        "sharpe": 1.02,
+        "trades": 86,
+        "profit_factor": 1.64
+      }
+    }
+  },
+  "confirmed": false,
+  "decision": "La scelta in sample non passa l\u2019ultimo anno, oppure peggiora il libro attuale. I pool del bot non cambiano."
+}

@@ -44,15 +44,13 @@ st.markdown("""
 
 
 def generate_mock_equity(days=30):
-    """Mock equity curve for demo (paper starting balance = 1000 USDT)"""
+    """Mock equity curve for demo"""
     dates = pd.date_range(end=datetime.now(), periods=days*24, freq="H")
-    equity = float(os.getenv("PAPER_BALANCE", 1000))
-    floor = equity * 0.8
-    step = max(8.0, equity * 0.01)
+    equity = float(__import__("os").getenv("PAPER_BALANCE", 1000))
     data = []
     for d in dates:
-        equity += random.uniform(-step, step * 1.5)
-        data.append({"timestamp": d, "equity": max(floor, equity)})
+        equity += random.uniform(-80, 120)
+        data.append({"timestamp": d, "equity": max(float(__import__("os").getenv("PAPER_BALANCE", 1000)) * 0.8, equity)})
     return pd.DataFrame(data)
 
 
@@ -162,10 +160,10 @@ def main():
 
     with tab2:
         history = pd.DataFrame([
-            {"Time": "2026-11-28 12:15", "Symbol": "BTC", "Side": "LONG", "PnL": "+142.50", "Strategy": "rsi_mean_reversion"},
+            {"Time": "2026-11-28 12:15", "Symbol": "BTC", "Side": "LONG", "PnL": "+142.50", "Strategy": "donchian_breakout"},
             {"Time": "2026-11-28 09:40", "Symbol": "ETH", "Side": "SHORT", "PnL": "-38.20", "Strategy": "sma_cross"},
             {"Time": "2026-11-27 22:10", "Symbol": "BTC", "Side": "LONG", "PnL": "+89.10", "Strategy": "sma_cross"},
-            {"Time": "2026-11-27 16:55", "Symbol": "SOL", "Side": "LONG", "PnL": "+54.30", "Strategy": "rsi_mean_reversion"},
+            {"Time": "2026-11-27 16:55", "Symbol": "SOL", "Side": "LONG", "PnL": "+54.30", "Strategy": "donchian_breakout"},
         ])
         st.dataframe(history, use_container_width=True, hide_index=True)
 

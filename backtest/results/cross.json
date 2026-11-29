@@ -1,0 +1,542 @@
+{
+  "note": "Stesse candele Bitget 1D. Fee 0,06% e slippage 0,04%, tranne la riga coi costi spot originali di sardbot (0,10% + 0,05%). Libri pubblici: solo long, tutto il capitale quando sono dentro, esecuzione all'apertura successiva. Grock non \u00e8 ricalcolato: resta il libro a rischio 1% gi\u00e0 pubblicato.",
+  "books": {
+    "btc_hold": {
+      "full": {
+        "return_pct": 506.83,
+        "max_drawdown_pct": -76.42,
+        "days": 2487,
+        "end_equity": 60683.44
+      },
+      "oos": {
+        "return_pct": -34.91,
+        "max_drawdown_pct": -39.7,
+        "days": 364,
+        "end_equity": 6509.07,
+        "start": "2025-11-27",
+        "end": "2026-11-27"
+      },
+      "folds": [
+        {
+          "return_pct": 40.46,
+          "max_drawdown_pct": -25.06,
+          "days": 181,
+          "end_equity": 14045.87,
+          "i": 1,
+          "start": "2024-05-27",
+          "end": "2024-11-25"
+        },
+        {
+          "return_pct": 15.16,
+          "max_drawdown_pct": -27.44,
+          "days": 181,
+          "end_equity": 11515.54,
+          "i": 2,
+          "start": "2024-11-26",
+          "end": "2025-05-27"
+        },
+        {
+          "return_pct": -18.74,
+          "max_drawdown_pct": -33.65,
+          "days": 181,
+          "end_equity": 8126.41,
+          "i": 3,
+          "start": "2025-05-28",
+          "end": "2025-11-26"
+        },
+        {
+          "return_pct": -21.01,
+          "max_drawdown_pct": -33.88,
+          "days": 181,
+          "end_equity": 7898.5,
+          "i": 4,
+          "start": "2025-11-27",
+          "end": "2026-05-28"
+        },
+        {
+          "return_pct": -18.69,
+          "max_drawdown_pct": -32.48,
+          "days": 181,
+          "end_equity": 8131.29,
+          "i": 5,
+          "start": "2026-05-29",
+          "end": "2026-11-27"
+        }
+      ],
+      "positive_folds": 2,
+      "mean_fold_return_pct": -0.56,
+      "worst_fold_dd_pct": -33.88
+    },
+    "sardbot_donchian": {
+      "full": {
+        "return_pct": 744.67,
+        "max_drawdown_pct": -44.79,
+        "days": 2487,
+        "end_equity": 84466.55
+      },
+      "oos": {
+        "return_pct": -0.76,
+        "max_drawdown_pct": -22.72,
+        "days": 364,
+        "end_equity": 9924.11,
+        "start": "2025-11-27",
+        "end": "2026-11-27"
+      },
+      "folds": [
+        {
+          "return_pct": 19.99,
+          "max_drawdown_pct": -27.68,
+          "days": 181,
+          "end_equity": 11999.09,
+          "i": 1,
+          "start": "2024-05-27",
+          "end": "2024-11-25"
+        },
+        {
+          "return_pct": -2.51,
+          "max_drawdown_pct": -27.64,
+          "days": 181,
+          "end_equity": 9748.53,
+          "i": 2,
+          "start": "2024-11-26",
+          "end": "2025-05-27"
+        },
+        {
+          "return_pct": -10.15,
+          "max_drawdown_pct": -16.27,
+          "days": 181,
+          "end_equity": 8984.62,
+          "i": 3,
+          "start": "2025-05-28",
+          "end": "2025-11-26"
+        },
+        {
+          "return_pct": -13.41,
+          "max_drawdown_pct": -22.72,
+          "days": 181,
+          "end_equity": 8658.82,
+          "i": 4,
+          "start": "2025-11-27",
+          "end": "2026-05-28"
+        },
+        {
+          "return_pct": 14.61,
+          "max_drawdown_pct": -6.83,
+          "days": 181,
+          "end_equity": 11461.27,
+          "i": 5,
+          "start": "2026-05-29",
+          "end": "2026-11-27"
+        }
+      ],
+      "positive_folds": 2,
+      "mean_fold_return_pct": 1.71,
+      "worst_fold_dd_pct": -27.68
+    },
+    "sardbot_filtered": {
+      "full": {
+        "return_pct": 612.34,
+        "max_drawdown_pct": -48.98,
+        "days": 2487,
+        "end_equity": 71233.56
+      },
+      "oos": {
+        "return_pct": 11.64,
+        "max_drawdown_pct": -6.83,
+        "days": 364,
+        "end_equity": 11164.26,
+        "start": "2025-11-27",
+        "end": "2026-11-27"
+      },
+      "folds": [
+        {
+          "return_pct": 14.74,
+          "max_drawdown_pct": -30.84,
+          "days": 181,
+          "end_equity": 11474.42,
+          "i": 1,
+          "start": "2024-05-27",
+          "end": "2024-11-25"
+        },
+        {
+          "return_pct": -2.61,
+          "max_drawdown_pct": -27.71,
+          "days": 181,
+          "end_equity": 9738.57,
+          "i": 2,
+          "start": "2024-11-26",
+          "end": "2025-05-27"
+        },
+        {
+          "return_pct": -7.31,
+          "max_drawdown_pct": -13.61,
+          "days": 181,
+          "end_equity": 9269.46,
+          "i": 3,
+          "start": "2025-05-28",
+          "end": "2025-11-26"
+        },
+        {
+          "return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "days": 181,
+          "end_equity": 10000.0,
+          "i": 4,
+          "start": "2025-11-27",
+          "end": "2026-05-28"
+        },
+        {
+          "return_pct": 11.64,
+          "max_drawdown_pct": -6.83,
+          "days": 181,
+          "end_equity": 11164.26,
+          "i": 5,
+          "start": "2026-05-29",
+          "end": "2026-11-27"
+        }
+      ],
+      "positive_folds": 2,
+      "mean_fold_return_pct": 3.29,
+      "worst_fold_dd_pct": -30.84
+    },
+    "cryptobot_trend": {
+      "full": {
+        "return_pct": 955.07,
+        "max_drawdown_pct": -28.21,
+        "days": 2487,
+        "end_equity": 105507.44
+      },
+      "oos": {
+        "return_pct": 4.32,
+        "max_drawdown_pct": -6.63,
+        "days": 364,
+        "end_equity": 10431.61,
+        "start": "2025-11-27",
+        "end": "2026-11-27"
+      },
+      "folds": [
+        {
+          "return_pct": 12.97,
+          "max_drawdown_pct": -23.52,
+          "days": 181,
+          "end_equity": 11297.35,
+          "i": 1,
+          "start": "2024-05-27",
+          "end": "2024-11-25"
+        },
+        {
+          "return_pct": -2.34,
+          "max_drawdown_pct": -14.79,
+          "days": 181,
+          "end_equity": 9766.35,
+          "i": 2,
+          "start": "2024-11-26",
+          "end": "2025-05-27"
+        },
+        {
+          "return_pct": -7.57,
+          "max_drawdown_pct": -16.73,
+          "days": 181,
+          "end_equity": 9242.62,
+          "i": 3,
+          "start": "2025-05-28",
+          "end": "2025-11-26"
+        },
+        {
+          "return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "days": 181,
+          "end_equity": 10000.0,
+          "i": 4,
+          "start": "2025-11-27",
+          "end": "2026-05-28"
+        },
+        {
+          "return_pct": 4.32,
+          "max_drawdown_pct": -6.63,
+          "days": 181,
+          "end_equity": 10431.61,
+          "i": 5,
+          "start": "2026-05-29",
+          "end": "2026-11-27"
+        }
+      ],
+      "positive_folds": 2,
+      "mean_fold_return_pct": 1.48,
+      "worst_fold_dd_pct": -23.52
+    },
+    "sardbot_filtered_their_costs": {
+      "full": {
+        "return_pct": 595.02,
+        "max_drawdown_pct": -49.16,
+        "days": 2487,
+        "end_equity": 69501.86
+      },
+      "oos": {
+        "return_pct": 11.53,
+        "max_drawdown_pct": -6.83,
+        "days": 364,
+        "end_equity": 11153.1,
+        "start": "2025-11-27",
+        "end": "2026-11-27"
+      },
+      "folds": [
+        {
+          "return_pct": 14.21,
+          "max_drawdown_pct": -31.16,
+          "days": 181,
+          "end_equity": 11420.85,
+          "i": 1,
+          "start": "2024-05-27",
+          "end": "2024-11-25"
+        },
+        {
+          "return_pct": -2.89,
+          "max_drawdown_pct": -27.88,
+          "days": 181,
+          "end_equity": 9711.5,
+          "i": 2,
+          "start": "2024-11-26",
+          "end": "2025-05-27"
+        },
+        {
+          "return_pct": -7.61,
+          "max_drawdown_pct": -13.81,
+          "days": 181,
+          "end_equity": 9238.98,
+          "i": 3,
+          "start": "2025-05-28",
+          "end": "2025-11-26"
+        },
+        {
+          "return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "days": 181,
+          "end_equity": 10000.0,
+          "i": 4,
+          "start": "2025-11-27",
+          "end": "2026-05-28"
+        },
+        {
+          "return_pct": 11.53,
+          "max_drawdown_pct": -6.83,
+          "days": 181,
+          "end_equity": 11153.1,
+          "i": 5,
+          "start": "2026-05-29",
+          "end": "2026-11-27"
+        }
+      ],
+      "positive_folds": 2,
+      "mean_fold_return_pct": 3.05,
+      "worst_fold_dd_pct": -31.16
+    },
+    "six_hold": {
+      "full": {
+        "return_pct": -27.43,
+        "max_drawdown_pct": -80.17,
+        "days": 1886,
+        "end_equity": 33468.58
+      },
+      "oos": {
+        "return_pct": -46.22,
+        "max_drawdown_pct": -50.04,
+        "days": 364,
+        "end_equity": 5377.62,
+        "start": "2025-11-27",
+        "end": "2026-11-27"
+      },
+      "folds": [
+        {
+          "return_pct": 23.56,
+          "max_drawdown_pct": -33.11,
+          "days": 181,
+          "end_equity": 12356.34,
+          "i": 1,
+          "start": "2024-05-27",
+          "end": "2024-11-25"
+        },
+        {
+          "return_pct": -6.57,
+          "max_drawdown_pct": -47.54,
+          "days": 181,
+          "end_equity": 9342.52,
+          "i": 2,
+          "start": "2024-11-26",
+          "end": "2025-05-27"
+        },
+        {
+          "return_pct": -6.81,
+          "max_drawdown_pct": -40.12,
+          "days": 181,
+          "end_equity": 9318.86,
+          "i": 3,
+          "start": "2025-05-28",
+          "end": "2025-11-26"
+        },
+        {
+          "return_pct": -34.13,
+          "max_drawdown_pct": -40.89,
+          "days": 181,
+          "end_equity": 6587.47,
+          "i": 4,
+          "start": "2025-11-27",
+          "end": "2026-05-28"
+        },
+        {
+          "return_pct": -19.81,
+          "max_drawdown_pct": -38.74,
+          "days": 181,
+          "end_equity": 8019.41,
+          "i": 5,
+          "start": "2026-05-29",
+          "end": "2026-11-27"
+        }
+      ],
+      "positive_folds": 1,
+      "mean_fold_return_pct": -8.75,
+      "worst_fold_dd_pct": -47.54
+    },
+    "six_sardbot": {
+      "full": {
+        "return_pct": 81.16,
+        "max_drawdown_pct": -28.81,
+        "days": 1886,
+        "end_equity": 42842.51
+      },
+      "oos": {
+        "return_pct": 7.54,
+        "max_drawdown_pct": -7.44,
+        "days": 364,
+        "end_equity": 10754.2,
+        "start": "2025-11-27",
+        "end": "2026-11-27"
+      },
+      "folds": [
+        {
+          "return_pct": 27.32,
+          "max_drawdown_pct": -16.56,
+          "days": 181,
+          "end_equity": 12732.4,
+          "i": 1,
+          "start": "2024-05-27",
+          "end": "2024-11-25"
+        },
+        {
+          "return_pct": -5.16,
+          "max_drawdown_pct": -20.73,
+          "days": 181,
+          "end_equity": 9484.29,
+          "i": 2,
+          "start": "2024-11-26",
+          "end": "2025-05-27"
+        },
+        {
+          "return_pct": -4.26,
+          "max_drawdown_pct": -20.16,
+          "days": 181,
+          "end_equity": 9573.65,
+          "i": 3,
+          "start": "2025-05-28",
+          "end": "2025-11-26"
+        },
+        {
+          "return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "days": 181,
+          "end_equity": 10000.0,
+          "i": 4,
+          "start": "2025-11-27",
+          "end": "2026-05-28"
+        },
+        {
+          "return_pct": 7.54,
+          "max_drawdown_pct": -7.44,
+          "days": 181,
+          "end_equity": 10754.2,
+          "i": 5,
+          "start": "2026-05-29",
+          "end": "2026-11-27"
+        }
+      ],
+      "positive_folds": 2,
+      "mean_fold_return_pct": 5.09,
+      "worst_fold_dd_pct": -20.73
+    },
+    "six_cryptobot": {
+      "full": {
+        "return_pct": 82.07,
+        "max_drawdown_pct": -30.64,
+        "days": 1886,
+        "end_equity": 40631.24
+      },
+      "oos": {
+        "return_pct": 0.83,
+        "max_drawdown_pct": -9.01,
+        "days": 364,
+        "end_equity": 10082.7,
+        "start": "2025-11-27",
+        "end": "2026-11-27"
+      },
+      "folds": [
+        {
+          "return_pct": 8.04,
+          "max_drawdown_pct": -21.69,
+          "days": 181,
+          "end_equity": 10804.49,
+          "i": 1,
+          "start": "2024-05-27",
+          "end": "2024-11-25"
+        },
+        {
+          "return_pct": -12.4,
+          "max_drawdown_pct": -20.35,
+          "days": 181,
+          "end_equity": 8759.87,
+          "i": 2,
+          "start": "2024-11-26",
+          "end": "2025-05-27"
+        },
+        {
+          "return_pct": 6.36,
+          "max_drawdown_pct": -13.94,
+          "days": 181,
+          "end_equity": 10636.32,
+          "i": 3,
+          "start": "2025-05-28",
+          "end": "2025-11-26"
+        },
+        {
+          "return_pct": 0.0,
+          "max_drawdown_pct": 0.0,
+          "days": 181,
+          "end_equity": 10000.0,
+          "i": 4,
+          "start": "2025-11-27",
+          "end": "2026-05-28"
+        },
+        {
+          "return_pct": 0.83,
+          "max_drawdown_pct": -9.01,
+          "days": 181,
+          "end_equity": 10082.7,
+          "i": 5,
+          "start": "2026-05-29",
+          "end": "2026-11-27"
+        }
+      ],
+      "positive_folds": 3,
+      "mean_fold_return_pct": 0.57,
+      "worst_fold_dd_pct": -21.69
+    }
+  },
+  "grock_reference": {
+    "in_sample_return_pct": 49.43,
+    "in_sample_dd_pct": -26.39,
+    "oos_return_pct": 47.88,
+    "oos_dd_pct": -11.93,
+    "walk_mean_return_pct": 11.34,
+    "walk_worst_dd_pct": -19.89,
+    "walk_positive": 5
+  }
+}

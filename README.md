@@ -2,7 +2,7 @@
 
 **Bitget Crypto Futures Trading Bot** — research / educational software with included historical backtests.
 
-Multi-strategy • Regime detection • Risk Manager • Paper mode by default
+Multi-strategy • Regime detection • Risk Manager • Paper mode by default • Docker + phone dashboard
 
 Past backtests do **not** guarantee future results. Cryptocurrency futures trading involves substantial risk of loss.
 
@@ -10,7 +10,7 @@ Past backtests do **not** guarantee future results. Cryptocurrency futures tradi
 
 ## Backtest evidence that drives defaults
 
-Source CSVs under `backtest/results/` (BTC daily-style ranking in `long_term_core.csv`; multi-asset in `portfolio_summary.csv`).
+Source CSVs/JSON under `backtest/results/` (`long_term_core.csv`, `portfolio_summary.csv`, plus walk-forward / IS-OOS / regime / compound / cross reports).
 
 ### Full-history top strategies (`long_term_core.csv`)
 
@@ -22,15 +22,7 @@ Source CSVs under `backtest/results/` (BTC daily-style ranking in `long_term_cor
 | EMA 12/50 | 35 | +551 | 40.0% | 1.25 | -6.4% | 0.693 |
 | Donchian 20 | 100 | +1131 | 34.0% | 1.16 | -10.1% | 0.654 |
 
-Losing / weak families **not** in the default live path: RSI mean reversion, Bollinger breakout (negative net PnL in the same CSV). MACD was barely flat — research-only.
-
-### Out-of-sample snapshot (`long_term_oos_core.csv`, 2025-04 → 2026-11)
-
-| Strategy | Trades | Net PnL | WR | PF | Max DD |
-|----------|--------|---------|----|----|--------|
-| Donchian 20 | 24 | +919 | 41.7% | 1.63 | -6.4% |
-| SMA 8/50 & 12/50 | 13 | +448 | 46% | 1.62 | -5.7% |
-| Donchian 55 | 12 | +393 | 42% | 1.54 | -3.2% |
+Losing / weak families **not** in the default live path: RSI mean reversion, Bollinger breakout. MACD barely flat — research-only.
 
 **Active strategies in the bot** (priority order):
 1. Donchian Breakout 20
@@ -51,30 +43,51 @@ pip install -r requirements.txt
 
 cp config/.env.example config/.env
 
-# Paper trading (default)
+# Paper trading (default) — also serves phone page on :8501
 python -m bot.main
 
-# Dashboard
-streamlit run dashboard/app.py
+# Or Docker Desktop
+docker compose up -d --build
 
-# Re-run long-term tests
-python backtest/run_long_test.py
+# Optional IS/OOS backtest profile
+docker compose --profile backtest run --rm backtest
 ```
+
+`GROCK_MARKET_DATA` can point at a **read-only** candle folder from another Bitget project (`perp_*_1D.json` / `candles_*_1D.json`). Grock never writes into that tree.
+
+Phone UI: `http://<host>:8501` — pause stops new entries; exits stay active. Live orders need `MODE=live` and `LIVE_CONFIRM=YES`.
 
 ---
 
 ## Risk Manager (paper-safe defaults)
 
-Aligned across `config/settings.yaml`, `config/.env.example`, and `bot/main.py`:
+Aligned across `config/settings.yaml`, `config/.env.example`, `bot/main.py`, and `docker-compose.yml`:
 
+- Paper balance: **1000 USDT**
 - Max risk per trade: **1%**
 - Max daily loss: **3%** → auto pause
 - Max open positions: **3**
-- Position size from stop-loss distance
 - Default leverage: **3x** (cap **5x**)
-- Primary timeframe: **1d** (where the included edge was measured)
+- Primary timeframe: **1d**
+- Peak drawdown halt: **25%** from equity peak (`PEAK_DD_HALT`) — new entries stop; exits continue
+- Optional X sentiment veto when `XAI_API_KEY` is set
 
 Higher leverage scaled nominal returns in `leverage_sweep.csv` but also amplifies gap/liquidation risk — keep paper defaults conservative.
+
+---
+
+## Validation scripts
+
+```bash
+python -m backtest.run_walkforward   # → walkforward.json
+python -m backtest.run_regime_screen # → regime_screen.json
+python -m backtest.run_is_oos        # → is_oos_report.json
+python -m backtest.run_compound      # → compound.json
+python -m backtest.run_cross         # → cross.json (external public rules, not Grock defaults)
+python -m backtest.run_oos_poly      # → oos_poly.json (sizing comparison only; does not use other repos)
+```
+
+See `docs/NEXT_STEPS.md` and `docs/EDGE_TESTING.md`.
 
 ---
 
@@ -82,17 +95,14 @@ Higher leverage scaled nominal returns in `leverage_sweep.csv` but also amplifie
 
 ```
 Grock/
-├── bot/main.py                 # Engine with proven-strategy pools
-├── core/exchange.py            # Bitget client
-├── core/regime.py              # Regime detector
-├── risk/manager.py             # Risk Manager
-├── strategies/                 # Strategy implementations
-├── backtest/
-│   ├── engine.py
-│   ├── fetch_history.py
-│   ├── results/                # Ranking CSVs (no large .pkl caches in git)
-│   └── ...
-├── dashboard/app.py
+├── bot/main.py                 # Regime pools + phone server + paper state
+├── core/                       # exchange, regime, market_data, x_sentiment
+├── risk/manager.py
+├── strategies/                 # Implementations (RSI kept as research module)
+├── backtest/                   # walk-forward, IS/OOS, regime, compound, cross
+│   └── results/                # CSV + JSON reports (no large .pkl in git)
+├── dashboard/                  # streamlit app + phone_server
+├── Dockerfile / docker-compose.yml
 ├── docs/
 └── config/
 ```
@@ -104,5 +114,3 @@ Grock/
 Educational / research software.  
 Past performance (including these backtests) does not guarantee future results.  
 Cryptocurrency futures trading involves substantial risk of loss.
-
-See `docs/NEXT_STEPS.md` for suggested validation work before any live size increase.
