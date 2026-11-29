@@ -56,9 +56,14 @@ reason `sentiment_unavailable` (**fail-open** for research/IS-OOS so replays run
 When a live score is present and strongly contrary, Chief may **veto** or **size-cap**.
 No secrets in repo — placeholders only in `config/.env.example`.
 
+Chief defaults (`theta=0.14`, `w_neutral=0.72`) are **IS-calibrated**; freeze before OOS.
+
 ```bash
 # Desk IS 4.5y + OOS 1y (uses DATA_DIR cache and/or Bitget public fill)
 python -m backtest.run_desk_is_oos
+
+# IS-only threshold sweep (holds OOS out)
+python -m backtest.calibrate_desk_is
 
 # Smoke (synthetic bars, no network)
 python -m backtest.run_desk_is_oos --smoke

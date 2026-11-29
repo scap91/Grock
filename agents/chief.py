@@ -34,12 +34,13 @@ from risk.manager import RiskManager
 
 @dataclass
 class ChiefConfig:
+    # Defaults calibrated on IS (see backtest/calibrate_desk_is.py); freeze before OOS.
     w_long: float = 1.0
     w_short: float = 1.0
-    w_neutral: float = 1.1
-    theta: float = 0.28  # min directional score to open
-    quality_min: float = 0.45
-    disagreement_eps: float = 0.15
+    w_neutral: float = 0.72  # was 1.1 — less flat bias so thin vote edge can clear
+    theta: float = 0.14  # was 0.28 — min directional score to open
+    quality_min: float = 0.42
+    disagreement_eps: float = 0.12
     atr_period: int = 14
     atr_sl_floor_mult: float = 1.2
     atr_tp_mult: float = 4.0
@@ -47,6 +48,7 @@ class ChiefConfig:
     sentiment_veto: bool = True
     sentiment_size_cap: float = 0.5  # multiply size when soft conflict
     size_cap_when_unavailable_live: float = 1.0  # 1.0 = no haircut (research default)
+    size_hint_floor: float = 0.18  # was hard-coded 0.15
 
 
 class Chief:
@@ -126,8 +128,9 @@ class Chief:
             return self._flat(opinions, reasons + ["fail_closed:data_quality"], "hold")
 
         regime = (data_op.features or {}).get("regime", "unknown")
-        s_long = cfg.w_long * long_op.p * max(long_op.size_hint, 0.15) * self._align(SIDE_LONG, regime)
-        s_short = cfg.w_short * short_op.p * max(short_op.size_hint, 0.15) * self._align(SIDE_SHORT, regime)
+        floor = cfg.size_hint_floor
+        s_long = cfg.w_long * long_op.p * max(long_op.size_hint, floor) * self._align(SIDE_LONG, regime)
+        s_short = cfg.w_short * short_op.p * max(short_op.size_hint, floor) * self._align(SIDE_SHORT, regime)
         s_flat = cfg.w_neutral * neutral_op.p
 
         # Disagreement → force flat pressure
@@ -261,20 +264,21 @@ class Chief:
         )
 
     def _align(self, side: str, regime: str) -> float:
+        # Light IS-tuned align: slightly less punitive on range / counter-trend.
         if regime in ("unknown",):
-            return 0.75
-        if side == SIDE_LONG and regime == "trend_down":
-            return 0.45
-        if side == SIDE_SHORT and regime == "trend_up":
-            return 0.45
-        if side == SIDE_LONG and regime == "trend_up":
-            return 1.1
-        if side == SIDE_SHORT and regime == "trend_down":
-            return 1.1
-        if regime == "range":
-            return 0.85
-        if regime == "high_vol":
             return 0.8
+        if side == SIDE_LONG and regime == "trend_down":
+            return 0.55
+        if side == SIDE_SHORT and regime == "trend_up":
+            return 0.55
+        if side == SIDE_LONG and regime == "trend_up":
+            return 1.12
+        if side == SIDE_SHORT and regime == "trend_down":
+            return 1.12
+        if regime == "range":
+            return 0.92
+        if regime == "high_vol":
+            return 0.85
         return 1.0
 
     def _levels(

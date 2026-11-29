@@ -111,7 +111,8 @@ class GrockBot:
         self.desk = Chief(
             self.risk,
             config=ChiefConfig(
-                theta=float(os.getenv("DESK_THETA", "0.28")),
+                theta=float(os.getenv("DESK_THETA", "0.14")),
+                w_neutral=float(os.getenv("DESK_W_NEUTRAL", "0.72")),
                 sentiment_veto=os.getenv("DESK_SENTIMENT_VETO", "1") != "0",
                 sentiment_size_cap=float(os.getenv("DESK_SENTIMENT_SIZE_CAP", "0.5")),
             ),

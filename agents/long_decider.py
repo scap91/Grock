@@ -13,8 +13,21 @@ from agents.types import ROLE_LONG, SIDE_FLAT, SIDE_LONG, Invalidation, Opinion,
 
 
 class LongDecider:
-    def __init__(self, strategies: list | None = None):
+    def __init__(
+        self,
+        strategies: list | None = None,
+        *,
+        min_bias_p: float = 0.14,
+        vote_scale: float = 0.55,
+        agree_step: float = 0.09,
+        regime_boost: float = 0.09,
+    ):
         self.strategies = strategies
+        self.min_bias_p = min_bias_p
+        # vote_scale < 1 softens /n dilution (light weight; not a strategy rewrite)
+        self.vote_scale = vote_scale
+        self.agree_step = agree_step
+        self.regime_boost = regime_boost
 
     def decide(
         self,
@@ -27,14 +40,15 @@ class LongDecider:
         votes = votes if votes is not None else collect_votes(df, self.strategies)
         longs = [v for v in votes if v.side == "long"]
         n = max(len(votes), 1)
-        raw = sum(v.strength for v in longs) / n
+        denom = max(n * self.vote_scale, 1.0)
+        raw = sum(v.strength for v in longs) / denom
         # Boost when multiple independents agree
-        agree_boost = min(0.25, 0.08 * max(0, len(longs) - 1))
+        agree_boost = min(0.28, self.agree_step * max(0, len(longs) - 1))
         p = clamp01(raw + agree_boost)
 
         regime = (data_opinion.features or {}).get("regime") if data_opinion else None
         if regime == "trend_up":
-            p = clamp01(p + 0.08)
+            p = clamp01(p + self.regime_boost)
         elif regime == "trend_down":
             p = clamp01(p * 0.55)
 
@@ -58,7 +72,7 @@ class LongDecider:
             reasons.append("no_long_votes")
             p = min(p, 0.15)
 
-        bias = SIDE_LONG if p >= 0.25 and longs else SIDE_FLAT
+        bias = SIDE_LONG if p >= self.min_bias_p and longs else SIDE_FLAT
         return Opinion(
             role=ROLE_LONG,
             symbol=symbol,

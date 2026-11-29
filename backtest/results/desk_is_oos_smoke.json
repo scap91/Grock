@@ -21,6 +21,14 @@
     "initial_equity": 10000.0,
     "paper_live_default": 1000,
     "sentiment": "fail-open (sentiment_unavailable) \u2014 no X/LLM in replay",
+    "chief": {
+      "theta": 0.14,
+      "w_long": 1.0,
+      "w_short": 1.0,
+      "w_neutral": 0.72,
+      "quality_min": 0.42,
+      "size_hint_floor": 0.18
+    },
     "note": "Educational research. Desk specialists are deterministic Python modules."
   },
   "sources": {
@@ -66,108 +74,339 @@
     "end": "2024-11-20",
     "days": 119,
     "start_equity": 10000.0,
-    "end_equity": 9980.54,
-    "net_profit": -19.46,
-    "return_pct": -0.19,
-    "cagr_pct": -0.6,
-    "max_drawdown_pct": -0.45,
-    "sharpe": -0.97,
-    "trades": 2,
-    "win_rate_pct": 0.0,
-    "profit_factor": 0.0,
-    "expectancy": -9.73,
-    "fees": 2.51,
+    "end_equity": 10102.89,
+    "net_profit": 102.89,
+    "return_pct": 1.03,
+    "cagr_pct": 3.19,
+    "max_drawdown_pct": -3.57,
+    "sharpe": 0.56,
+    "trades": 37,
+    "win_rate_pct": 29.7,
+    "profit_factor": 1.13,
+    "expectancy": 2.78,
+    "fees": 45.39,
     "paused_days": 0,
     "equity": [
       {
         "d": "2024-07-31",
-        "e": 10000.0
+        "e": 9973.21
       },
       {
         "d": "2024-08-31",
-        "e": 9998.95
+        "e": 10378.04
       },
       {
         "d": "2024-09-30",
-        "e": 9998.95
+        "e": 10237.28
       },
       {
         "d": "2024-10-31",
-        "e": 9998.95
+        "e": 10106.71
       },
       {
         "d": "2024-11-30",
-        "e": 9980.54
+        "e": 10102.89
       }
     ],
     "trade_sample": [
       {
-        "symbol": "SOL/USDT:USDT",
-        "side": "short",
+        "symbol": "XRP/USDT:USDT",
+        "side": "long",
         "strategy": "trader_desk",
-        "entry_time": "2024-08-10",
-        "exit_time": "2024-08-13",
-        "entry": 196.588604,
-        "exit": 196.568906,
-        "pnl": -1.05,
+        "entry_time": "2024-07-29",
+        "exit_time": "2024-07-31",
+        "entry": 532.394024,
+        "exit": 532.447157,
+        "pnl": -1.08,
         "reason": "SL/ATR-Trail"
       },
       {
         "symbol": "SOL/USDT:USDT",
         "side": "long",
         "strategy": "trader_desk",
-        "entry_time": "2024-11-18",
-        "exit_time": "2024-11-20",
-        "entry": 297.251094,
-        "exit": 292.829822,
-        "pnl": -18.41,
-        "reason": "Fine finestra"
+        "entry_time": "2024-07-26",
+        "exit_time": "2024-08-04",
+        "entry": 237.361771,
+        "exit": 224.329186,
+        "pnl": -46.61,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "AVAX/USDT:USDT",
+        "side": "short",
+        "strategy": "trader_desk",
+        "entry_time": "2024-08-01",
+        "exit_time": "2024-08-08",
+        "entry": 600.242867,
+        "exit": 600.182723,
+        "pnl": -1.1,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "DOGE/USDT:USDT",
+        "side": "short",
+        "strategy": "trader_desk",
+        "entry_time": "2024-08-09",
+        "exit_time": "2024-08-12",
+        "entry": 402.703322,
+        "exit": 423.015684,
+        "pnl": -50.91,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "ETH/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-07-30",
+        "exit_time": "2024-08-17",
+        "entry": 185.217514,
+        "exit": 207.277727,
+        "pnl": 117.45,
+        "reason": "TP"
+      },
+      {
+        "symbol": "DOGE/USDT:USDT",
+        "side": "short",
+        "strategy": "trader_desk",
+        "entry_time": "2024-08-15",
+        "exit_time": "2024-08-18",
+        "entry": 400.523169,
+        "exit": 420.725565,
+        "pnl": -50.85,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "SOL/USDT:USDT",
+        "side": "short",
+        "strategy": "trader_desk",
+        "entry_time": "2024-08-08",
+        "exit_time": "2024-08-19",
+        "entry": 204.081132,
+        "exit": 204.060683,
+        "pnl": -0.93,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "ETH/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-08-19",
+        "exit_time": "2024-08-20",
+        "entry": 208.712471,
+        "exit": 198.201707,
+        "pnl": -50.92,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "BTC/USDT:USDT",
+        "side": "short",
+        "strategy": "trader_desk",
+        "entry_time": "2024-07-29",
+        "exit_time": "2024-08-23",
+        "entry": 95.490122,
+        "exit": 81.231563,
+        "pnl": 144.88,
+        "reason": "TP"
+      },
+      {
+        "symbol": "DOGE/USDT:USDT",
+        "side": "short",
+        "strategy": "trader_desk",
+        "entry_time": "2024-08-24",
+        "exit_time": "2024-08-30",
+        "entry": 386.855601,
+        "exit": 329.090428,
+        "pnl": 146.69,
+        "reason": "TP"
+      },
+      {
+        "symbol": "BTC/USDT:USDT",
+        "side": "short",
+        "strategy": "trader_desk",
+        "entry_time": "2024-08-23",
+        "exit_time": "2024-09-01",
+        "entry": 81.959404,
+        "exit": 81.951192,
+        "pnl": -1.09,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "XRP/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-08-19",
+        "exit_time": "2024-09-02",
+        "entry": 532.767386,
+        "exit": 548.11798,
+        "pnl": 27.79,
+        "reason": "SL/ATR-Trail"
       }
     ],
-    "desk_opens": 2,
-    "sentiment_unavailable_ticks": 716
+    "desk_opens": 37,
+    "sentiment_unavailable_ticks": 478
   },
   "out_of_sample": {
     "start": "2024-11-21",
     "end": "2024-12-31",
     "days": 40,
     "start_equity": 10000.0,
-    "end_equity": 9998.71,
-    "net_profit": -1.29,
-    "return_pct": -0.01,
-    "cagr_pct": -0.12,
-    "max_drawdown_pct": -0.31,
-    "sharpe": -0.07,
-    "trades": 1,
-    "win_rate_pct": 0.0,
-    "profit_factor": 0.0,
-    "expectancy": -1.29,
-    "fees": 1.41,
+    "end_equity": 9721.11,
+    "net_profit": -278.89,
+    "return_pct": -2.79,
+    "cagr_pct": -22.75,
+    "max_drawdown_pct": -3.35,
+    "sharpe": -4.54,
+    "trades": 17,
+    "win_rate_pct": 23.5,
+    "profit_factor": 0.4,
+    "expectancy": -16.41,
+    "fees": 19.72,
     "paused_days": 0,
     "equity": [
       {
         "d": "2024-11-30",
-        "e": 10000.0
+        "e": 9922.7
       },
       {
         "d": "2024-12-31",
-        "e": 9998.71
+        "e": 9721.11
       }
     ],
     "trade_sample": [
       {
+        "symbol": "BTC/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-11-25",
+        "exit_time": "2024-11-27",
+        "entry": 83.116398,
+        "exit": 78.930655,
+        "pnl": -50.51,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "ETH/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-11-26",
+        "exit_time": "2024-11-28",
+        "entry": 180.206221,
+        "exit": 180.224206,
+        "pnl": -1.08,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "DOGE/USDT:USDT",
+        "side": "short",
+        "strategy": "trader_desk",
+        "entry_time": "2024-11-26",
+        "exit_time": "2024-11-29",
+        "entry": 269.663209,
+        "exit": 285.963815,
+        "pnl": -51.24,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "AVAX/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-11-28",
+        "exit_time": "2024-12-05",
+        "entry": 533.2043,
+        "exit": 533.257514,
+        "pnl": -1.11,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "BTC/USDT:USDT",
+        "side": "short",
+        "strategy": "trader_desk",
+        "entry_time": "2024-12-05",
+        "exit_time": "2024-12-09",
+        "entry": 72.863248,
+        "exit": 77.267687,
+        "pnl": -51.33,
+        "reason": "SL/ATR-Trail"
+      },
+      {
         "symbol": "DOGE/USDT:USDT",
         "side": "long",
         "strategy": "trader_desk",
-        "entry_time": "2024-12-02",
-        "exit_time": "2024-12-07",
-        "entry": 303.14753,
-        "exit": 303.177784,
-        "pnl": -1.29,
+        "entry_time": "2024-11-30",
+        "exit_time": "2024-12-11",
+        "entry": 292.869649,
+        "exit": 292.898878,
+        "pnl": -0.91,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "XRP/USDT:USDT",
+        "side": "short",
+        "strategy": "trader_desk",
+        "entry_time": "2024-12-05",
+        "exit_time": "2024-12-11",
+        "entry": 465.802192,
+        "exit": 485.502961,
+        "pnl": -43.46,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "SOL/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-11-24",
+        "exit_time": "2024-12-12",
+        "entry": 301.168639,
+        "exit": 346.066971,
+        "pnl": 144.68,
+        "reason": "TP"
+      },
+      {
+        "symbol": "SOL/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-12-12",
+        "exit_time": "2024-12-19",
+        "entry": 347.653474,
+        "exit": 352.490697,
+        "pnl": 12.37,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "XRP/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-12-15",
+        "exit_time": "2024-12-22",
+        "entry": 516.380358,
+        "exit": 490.375435,
+        "pnl": -52.27,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "DOGE/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-12-22",
+        "exit_time": "2024-12-25",
+        "entry": 319.98747,
+        "exit": 303.872896,
+        "pnl": -49.82,
+        "reason": "SL/ATR-Trail"
+      },
+      {
+        "symbol": "AVAX/USDT:USDT",
+        "side": "long",
+        "strategy": "trader_desk",
+        "entry_time": "2024-12-21",
+        "exit_time": "2024-12-26",
+        "entry": 565.918818,
+        "exit": 537.419138,
+        "pnl": -50.14,
         "reason": "SL/ATR-Trail"
       }
     ],
-    "desk_opens": 1,
-    "sentiment_unavailable_ticks": 242
+    "desk_opens": 17,
+    "sentiment_unavailable_ticks": 176
   }
 }

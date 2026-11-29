@@ -96,7 +96,7 @@ def _unrealized(pos: Position, price: float) -> float:
     return (pos.entry - price) * pos.qty
 
 
-def _make_chief() -> Chief:
+def _make_chief(config: ChiefConfig | None = None) -> Chief:
     risk = RiskManager(
         RiskConfig(
             max_risk_per_trade=RISK,
@@ -105,10 +105,25 @@ def _make_chief() -> Chief:
             max_leverage=MAX_LEVERAGE,
         )
     )
+    cfg = config or ChiefConfig()
     # Fail-open sentiment: no network in replay
     return Chief(
         risk,
-        config=ChiefConfig(sentiment_veto=True, size_cap_when_unavailable_live=1.0),
+        config=ChiefConfig(
+            w_long=cfg.w_long,
+            w_short=cfg.w_short,
+            w_neutral=cfg.w_neutral,
+            theta=cfg.theta,
+            quality_min=cfg.quality_min,
+            disagreement_eps=cfg.disagreement_eps,
+            atr_period=cfg.atr_period,
+            atr_sl_floor_mult=cfg.atr_sl_floor_mult,
+            atr_tp_mult=cfg.atr_tp_mult,
+            sentiment_veto=True,
+            sentiment_size_cap=cfg.sentiment_size_cap,
+            size_cap_when_unavailable_live=1.0,
+            size_hint_floor=cfg.size_hint_floor,
+        ),
         sentiment_researcher=SentimentResearcher(sentiment=None, fail_open=True),
         leverage=LEVERAGE,
     )
@@ -118,8 +133,10 @@ def run_window(
     frames: dict[str, pd.DataFrame],
     trade_from: pd.Timestamp,
     trade_until: pd.Timestamp,
+    *,
+    chief_config: ChiefConfig | None = None,
 ) -> dict:
-    chief = _make_chief()
+    chief = _make_chief(chief_config)
     calendar = sorted(set().union(*[set(df["timestamp"]) for df in frames.values()]))
     calendar = [ts for ts in calendar if ts <= trade_until]
     by_symbol = {sym: df.set_index("timestamp") for sym, df in frames.items()}
@@ -267,7 +284,8 @@ def run_window(
                 qty = decision.size
                 # Re-size on slipped entry with same risk rules
                 qty = chief.risk.calculate_position_size(marked, entry, stop, LEVERAGE)
-                qty = round(float(qty) * max(decision.size_hint, 0.15), 6)
+                floor = float(getattr(chief.config, "size_hint_floor", 0.18) or 0.18)
+                qty = round(float(qty) * max(decision.size_hint, floor), 6)
                 if qty <= 0:
                     continue
                 atr = _atr(hist)
@@ -464,9 +482,13 @@ def main() -> None:
         is_start = oos_start - pd.Timedelta(days=IS_DAYS)
         out_path = out_dir / "desk_is_oos_report.json"
 
-    print(f"IS {is_start.date()} → {oos_start.date()} | OOS {oos_start.date()} → {last.date()}")
-    is_report = run_window(frames, is_start, oos_start - pd.Timedelta(days=1))
-    oos_report = run_window(frames, oos_start, last)
+    desk_cfg = ChiefConfig()
+    print(
+        f"IS {is_start.date()} → {oos_start.date()} | OOS {oos_start.date()} → {last.date()} | "
+        f"theta={desk_cfg.theta} w_N={desk_cfg.w_neutral}"
+    )
+    is_report = run_window(frames, is_start, oos_start - pd.Timedelta(days=1), chief_config=desk_cfg)
+    oos_report = run_window(frames, oos_start, last, chief_config=desk_cfg)
 
     report = {
         "config": {
@@ -484,6 +506,14 @@ def main() -> None:
             "initial_equity": INITIAL,
             "paper_live_default": 1000,
             "sentiment": "fail-open (sentiment_unavailable) — no X/LLM in replay",
+            "chief": {
+                "theta": desk_cfg.theta,
+                "w_long": desk_cfg.w_long,
+                "w_short": desk_cfg.w_short,
+                "w_neutral": desk_cfg.w_neutral,
+                "quality_min": desk_cfg.quality_min,
+                "size_hint_floor": desk_cfg.size_hint_floor,
+            },
             "note": "Educational research. Desk specialists are deterministic Python modules.",
         },
         "sources": sources,
