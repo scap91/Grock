@@ -1,0 +1,42 @@
+# Grock settings — aligned with bot/main.py walk-forward freeze.
+# Paper starts at PAPER_BALANCE=1000 (see .env.example); published sims used 10000.
+
+exchange:
+  name: bitget
+  type: swap
+  default_type: swap
+
+symbols:
+  - BTC/USDT:USDT
+  - ETH/USDT:USDT
+  - SOL/USDT:USDT
+  - XRP/USDT:USDT
+  - DOGE/USDT:USDT
+  - AVAX/USDT:USDT
+
+timeframes:
+  primary: 1d
+  higher: 1w
+  lower: 4h
+
+risk:
+  max_risk_per_trade: 0.01
+  max_daily_loss: 0.03
+  max_open_positions: 6
+  # 7x = notional ceiling in bot sizing (Grok freeze), not a size multiplier
+  max_leverage: 10
+  default_sl_pct: 0.015
+  default_tp_pct: 0.03
+  trailing_stop: true
+
+# Matches regime pools frozen in bot/main.py (RSI only in range pool).
+strategies:
+  active:
+    - donchian_breakout
+    - ema_trend
+    - sma_cross
+    - rsi_mean_reversion   # range regime only in main.py
+
+logging:
+  level: INFO
+  file: logs/grock.log

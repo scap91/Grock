@@ -1,0 +1,45 @@
+# Docker Desktop. Non tocca l'altro bot: la sua cartella dati è montata in sola lettura.
+# Esempio:
+#   GROCK_MARKET_DATA=A:\Bitget_Bot\bitget_trading_bot\backtest\data\perp1d docker compose up -d --build
+name: grock
+
+services:
+  grock:
+    build: .
+    env_file:
+      - path: config/.env
+        required: false
+    environment:
+      MODE: paper
+      DATA_DIR: /market
+      STATE_DIR: /state
+      TIMEFRAME: 1d
+      LEVERAGE: "7"
+      MAX_LEVERAGE: "10"
+      MAX_OPEN_POSITIONS: "6"
+      PAPER_BALANCE: "1000"
+      X_SENTIMENT: "1"
+      XAI_API_KEY: ${XAI_API_KEY:-}
+      DASHBOARD_PORT: "8501"
+      DASHBOARD_TOKEN: ${DASHBOARD_TOKEN:-}
+    ports:
+      - "8501:8501"
+    volumes:
+      - ${GROCK_MARKET_DATA:-./data/market}:/market:ro
+      - grock_state:/state
+    restart: unless-stopped
+
+  backtest:
+    profiles: ["backtest"]
+    build: .
+    environment:
+      DATA_DIR: /market
+      STATE_DIR: /state
+    volumes:
+      - ${GROCK_MARKET_DATA:-./data/market}:/market:ro
+      - grock_state:/state
+    command: ["python", "-m", "backtest.run_is_oos"]
+    restart: "no"
+
+volumes:
+  grock_state:

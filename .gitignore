@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local env
+.env
+config/.env
+*.pem
+
+# Paper / runtime state
+data/paper_state.json
+data/pause.json
+data/x_sentiment.json
+logs/
+*.log
+
+# Backtest caches / large binaries
+backtest/results/*.pkl
+*.pkl
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+data/cache/
