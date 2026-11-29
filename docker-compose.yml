@@ -14,9 +14,9 @@ services:
       DATA_DIR: /market
       STATE_DIR: /state
       TIMEFRAME: 1d
-      LEVERAGE: "3"
-      MAX_LEVERAGE: "5"
-      MAX_OPEN_POSITIONS: "3"
+      LEVERAGE: "7"
+      MAX_LEVERAGE: "10"
+      MAX_OPEN_POSITIONS: "6"
       PAPER_BALANCE: "1000"
       X_SENTIMENT: "1"
       XAI_API_KEY: ${XAI_API_KEY:-}

@@ -1,36 +1,28 @@
-# Next steps toward more robust profitability checks
+# Next steps / freeze notes
 
-This note lists **validation work**, not claimed live edge. Defaults in the bot already prefer families that were positive in the included CSVs (`long_term_core.csv`, `portfolio_summary.csv`). Those results are historical simulations only.
+Defaults in `bot/main.py` follow the **Grok walk-forward freeze** (regime pools
+with RSI in range, leverage 7× notional ceiling, max 6 positions). Paper starts
+at **`PAPER_BALANCE=1000`** USDT by user preference; published JSON reports used
+10 000 start equity.
 
-## 1. Walk-forward (not a single in-sample ranking)
+Historical simulations only — not a live profit claim.
 
-Scripts now in-repo: `python -m backtest.run_walkforward` (see `walkforward.json`). Still treat results as historical only.
+## Already in-repo
 
-- Split history into rolling train / test windows (e.g. train 2y → test 6m).
-- Re-select or re-rank parameters on train only; record test metrics separately.
-- Reject setups that only look good on the full-sample ranking in `long_term_core.csv`.
+- `python -m backtest.run_walkforward` → `walkforward.json`
+- `python -m backtest.run_regime_screen` → `regime_screen.json`
+- `python -m backtest.run_is_oos` → `is_oos_report.json`
+- Fee model in those runs: taker 0.06% + slippage 0.04%
 
-## 2. Enforce the regime filter in evaluation
+## Further validation (optional)
 
-Use `python -m backtest.run_regime_screen` and compare to live pools in `bot/main.py`.
+1. Re-run walk-forward after any pool change (do not retune on OOS).
+2. Confirm fee/funding assumptions vs live Bitget account.
+3. Paper path (`MODE=paper`, balance 1000) before any live size.
+4. X sentiment remains veto-only and is **not** in historical reports.
 
-- The live bot switches pools by `core/regime.py`, but many CSV rows are single-strategy runs without that filter.
-- Re-backtest Donchian / SMA / EMA **with the same regime gating** used in `bot/main.py`.
-- Measure whether range-regime gating reduces false breakouts without killing OOS winners (e.g. Donchian 20 in `long_term_oos_core.csv`).
-
-## 3. Fee-aware and funding-aware sizing
-
-- Confirm fee + slippage assumptions in `backtest/engine.py` match Bitget swap costs you actually pay.
-- For multi-day holds on 1d TF, include funding if the engine does not already.
-- Keep risk-based sizing (`MAX_RISK_PER_TRADE`) as the primary control; do not size up solely because leverage_sweep shows higher nominal returns.
-
-## 4. Paper path before live
-
-- Run paper with current defaults (`MODE=paper`, `PAPER_BALANCE=1000`, `TIMEFRAME=1d`, `LEVERAGE=3`, `MAX_OPEN_POSITIONS=3`).
-- Compare paper fills and drawdowns to portfolio CSVs — expect divergence.
-- Only then consider raising leverage toward `MAX_LEVERAGE` (still ≤5 in config).
-
-## Out of scope for this note
+## Out of scope
 
 - Guaranteeing live profit
-- Re-enabling RSI mean reversion / Bollinger as default (negative in `long_term_core.csv`)
+- Editing the polymarket- / other-bot repo (read-only data mount only)
+- Shipping the outer Vite research UI as the trading entrypoint

@@ -67,4 +67,4 @@ Solo strategie con abbastanza trade vengono considerate.
 - `python -m backtest.run_is_oos` → `is_oos_report.json`
 - `python -m backtest.run_compound` / `run_cross` / `run_oos_poly` → matching JSON reports
 
-Default live/paper path still excludes RSI mean reversion. See `docs/NEXT_STEPS.md`.
+Default live/paper path follows the Grok freeze (RSI only in the range pool). See `docs/NEXT_STEPS.md`.

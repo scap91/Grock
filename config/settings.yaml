@@ -1,10 +1,9 @@
-# Grock default settings
-# Aligned with long_term_core.csv / portfolio_summary.csv winners.
-# Paper-first: conservative leverage; raise only after walk-forward validation.
+# Grock settings — aligned with bot/main.py walk-forward freeze.
+# Paper starts at PAPER_BALANCE=1000 (see .env.example); published sims used 10000.
 
 exchange:
   name: bitget
-  type: swap                 # USDT-M perpetual
+  type: swap
   default_type: swap
 
 symbols:
@@ -15,7 +14,6 @@ symbols:
   - DOGE/USDT:USDT
   - AVAX/USDT:USDT
 
-# Validated edge in included backtests was on daily bars (not 15m).
 timeframes:
   primary: 1d
   higher: 1w
@@ -24,22 +22,20 @@ timeframes:
 risk:
   max_risk_per_trade: 0.01
   max_daily_loss: 0.03
-  max_open_positions: 3
-  # Paper-safe default. Higher leverage scaled returns in leverage_sweep.csv
-  # but also amplifies liquidation/gap risk; keep ≤5 for paper.
-  max_leverage: 5
+  max_open_positions: 6
+  # 7x = notional ceiling in bot sizing (Grok freeze), not a size multiplier
+  max_leverage: 10
   default_sl_pct: 0.015
   default_tp_pct: 0.03
   trailing_stop: true
 
-# Active path = positive long-term families only.
-# Excluded by default: rsi_mean_reversion, bollinger_breakout (negative net PnL
-# in long_term_core.csv). macd_momentum barely flat — research-only, not default.
+# Matches regime pools frozen in bot/main.py (RSI only in range pool).
 strategies:
   active:
-    - donchian_breakout   # 20 & 55
-    - sma_cross           # 12/50 & 8/50
-    - ema_trend           # 12/50
+    - donchian_breakout
+    - ema_trend
+    - sma_cross
+    - rsi_mean_reversion   # range regime only in main.py
 
 logging:
   level: INFO

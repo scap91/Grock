@@ -1,116 +1,74 @@
 # Grock
 
-**Bitget Crypto Futures Trading Bot** — research / educational software with included historical backtests.
+Bot futures Bitget in **paper** by default. Configuration frozen in `bot/main.py`
+after walk-forward / IS-OOS work: daily bars, six markets, regime pools, ATR trail,
+1% risk per trade. Live orders need `MODE=live` **and** `LIVE_CONFIRM=YES`.
 
-Multi-strategy • Regime detection • Risk Manager • Paper mode by default • Docker + phone dashboard
+Educational / research software. Past backtests do **not** guarantee future results.
 
-Past backtests do **not** guarantee future results. Cryptocurrency futures trading involves substantial risk of loss.
+## Paper start balance
 
----
+- **`PAPER_BALANCE=1000` USDT** (user preference in `.env.example` / Docker).
+- Published walk-forward and IS/OOS reports used **10 000** start equity — scale
+  expectations; the rule book is the same.
 
-## Backtest evidence that drives defaults
+## Regime pools (Grok walk-forward freeze)
 
-Source CSVs/JSON under `backtest/results/` (`long_term_core.csv`, `portfolio_summary.csv`, plus walk-forward / IS-OOS / regime / compound / cross reports).
+| Regime | Pool |
+|--------|------|
+| Trend up/down | Donchian 20, Donchian 55, EMA 12/50, SMA 8/50 |
+| Range | RSI 14 (30/70), RSI 10 (25/75), Donchian 20 |
+| High vol | Donchian 20, SMA 12/50 |
 
-### Full-history top strategies (`long_term_core.csv`)
+A regime-screen “best per regime” book beat in-sample but **lost OOS** vs this
+book → pools were **not** changed. See `backtest/results/regime_screen.json`.
 
-| Strategy | Trades | Net PnL | Win Rate | Profit Factor | Max DD | Edge |
-|----------|--------|---------|----------|---------------|--------|------|
-| SMA Cross 12/50 | 44 | +1491 | 45.5% | 1.56 | -5.9% | 1.014 |
-| Donchian 55 | 54 | +1330 | 37.0% | 1.35 | -7.6% | 0.846 |
-| SMA Cross 8/50 | 44 | +825 | 40.9% | 1.30 | -6.6% | 0.750 |
-| EMA 12/50 | 35 | +551 | 40.0% | 1.25 | -6.4% | 0.693 |
-| Donchian 20 | 100 | +1131 | 34.0% | 1.16 | -10.1% | 0.654 |
+## Risk / exits (same freeze)
 
-Losing / weak families **not** in the default live path: RSI mean reversion, Bollinger breakout. MACD barely flat — research-only.
+- Risk **1%** of equity if stop hits; daily pause at **−3%**
+- Max **6** open positions
+- Leverage **7×** = notional ceiling (not a size multiplier); `MAX_LEVERAGE=10`
+- ATR trail 2.5, break-even at 1 ATR
+- `PEAK_DD_HALT=0.25` (new entries stop; exits continue)
+- Stale bars (>36h) block entries
+- Optional X sentiment veto when `XAI_API_KEY` is set (not in historical backtests)
 
-**Active strategies in the bot** (priority order):
-1. Donchian Breakout 20
-2. Donchian Breakout 55
-3. SMA Cross 12/50
-4. SMA Cross 8/50
-5. EMA Trend 12/50
-
----
-
-## Quick Start
+## Quick start
 
 ```bash
-git clone https://github.com/scap91/Grock.git
-cd Grock
+cp config/.env.example config/.env
+# PAPER_BALANCE=1000 already set; leave API keys empty for paper
+
+docker compose up -d --build
+# Phone page: http://<host>:8501
+
+# Or without Docker
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-
-cp config/.env.example config/.env
-
-# Paper trading (default) — also serves phone page on :8501
 python -m bot.main
-
-# Or Docker Desktop
-docker compose up -d --build
-
-# Optional IS/OOS backtest profile
-docker compose --profile backtest run --rm backtest
 ```
 
-`GROCK_MARKET_DATA` can point at a **read-only** candle folder from another Bitget project (`perp_*_1D.json` / `candles_*_1D.json`). Grock never writes into that tree.
+`GROCK_MARKET_DATA` may point at a **read-only** candle folder from another Bitget
+project. Grock never writes into that tree. Do not modify the polymarket- repo.
 
-Phone UI: `http://<host>:8501` — pause stops new entries; exits stay active. Live orders need `MODE=live` and `LIVE_CONFIRM=YES`.
-
----
-
-## Risk Manager (paper-safe defaults)
-
-Aligned across `config/settings.yaml`, `config/.env.example`, `bot/main.py`, and `docker-compose.yml`:
-
-- Paper balance: **1000 USDT**
-- Max risk per trade: **1%**
-- Max daily loss: **3%** → auto pause
-- Max open positions: **3**
-- Default leverage: **3x** (cap **5x**)
-- Primary timeframe: **1d**
-- Peak drawdown halt: **25%** from equity peak (`PEAK_DD_HALT`) — new entries stop; exits continue
-- Optional X sentiment veto when `XAI_API_KEY` is set
-
-Higher leverage scaled nominal returns in `leverage_sweep.csv` but also amplifies gap/liquidation risk — keep paper defaults conservative.
-
----
-
-## Validation scripts
+## Validation scripts / evidence
 
 ```bash
-python -m backtest.run_walkforward   # → walkforward.json
-python -m backtest.run_regime_screen # → regime_screen.json
-python -m backtest.run_is_oos        # → is_oos_report.json
-python -m backtest.run_compound      # → compound.json
-python -m backtest.run_cross         # → cross.json (external public rules, not Grock defaults)
-python -m backtest.run_oos_poly      # → oos_poly.json (sizing comparison only; does not use other repos)
+python -m backtest.run_walkforward   # walkforward.json — 5×183d, all folds positive in published run
+python -m backtest.run_is_oos        # is_oos_report.json
+python -m backtest.run_regime_screen # regime_screen.json
+python -m backtest.run_compound      # compound.json
+python -m backtest.run_cross         # cross.json
+python -m backtest.run_oos_poly      # oos_poly.json (sizing comparison only)
 ```
 
-See `docs/NEXT_STEPS.md` and `docs/EDGE_TESTING.md`.
+JSON reports are under `backtest/results/` (no large `*.pkl` in git).
 
----
+## Live
 
-## Project Structure
-
-```
-Grock/
-├── bot/main.py                 # Regime pools + phone server + paper state
-├── core/                       # exchange, regime, market_data, x_sentiment
-├── risk/manager.py
-├── strategies/                 # Implementations (RSI kept as research module)
-├── backtest/                   # walk-forward, IS/OOS, regime, compound, cross
-│   └── results/                # CSV + JSON reports (no large .pkl in git)
-├── dashboard/                  # streamlit app + phone_server
-├── Dockerfile / docker-compose.yml
-├── docs/
-└── config/
-```
-
----
+Real orders only with `MODE=live` and `LIVE_CONFIRM=YES`. Without that confirmation
+the exchange client refuses the order. Paper remains the default.
 
 ## Disclaimer
 
-Educational / research software.  
-Past performance (including these backtests) does not guarantee future results.  
-Cryptocurrency futures trading involves substantial risk of loss.
+Ricerca. I backtest non sono una promessa di guadagno. I futures possono perdere il capitale.

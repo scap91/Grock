@@ -1,11 +1,11 @@
 """
 Grock — Regime-aware multi-strategy bot
-
-Default path matches positive families in long_term_core.csv /
-portfolio_summary.csv: Donchian 20/55, SMA 12/50, SMA 8/50, EMA 12/50.
-
-RSI mean reversion is NOT in the default pools (negative long-term PnL).
-Paper mode is default; past backtests do not guarantee live results.
+- Strategies switch by market regime (trend / range / high vol)
+- ATR trailing exit (adaptive to volatility) + break-even
+- Full equity compounding; leverage 7x is notional ceiling (Grok walk-forward freeze)
+- Multi-asset ready
+- Paper default start: PAPER_BALANCE=1000 USDT (user preference; published
+  walk-forward/IS-OOS used 10000 start equity)
 """
 
 import json
@@ -24,6 +24,7 @@ from risk.manager import RiskManager, RiskConfig
 from strategies.donchian_breakout import DonchianBreakoutStrategy
 from strategies.sma_cross import SMACrossStrategy
 from strategies.ema_trend import EMATrendStrategy
+from strategies.rsi_mean_reversion import RSIMeanReversionStrategy
 
 load_dotenv("config/.env")
 
@@ -65,14 +66,9 @@ class GrockBot:
             "BTC/USDT:USDT,ETH/USDT:USDT,SOL/USDT:USDT,XRP/USDT:USDT,DOGE/USDT:USDT,AVAX/USDT:USDT"
         ).split(",") if s.strip()]
         self.timeframe = os.getenv("TIMEFRAME", "1d")  # daily is validated edge
-        # Paper-safe default (3x). Raise only intentionally; capped by MAX_LEVERAGE.
-        self.leverage = int(os.getenv("LEVERAGE", 3))
-        max_lev = int(os.getenv("MAX_LEVERAGE", 5))
-        if self.leverage > max_lev:
-            logger.warning(f"LEVERAGE={self.leverage} capped to MAX_LEVERAGE={max_lev}")
-            self.leverage = max_lev
+        self.leverage = int(os.getenv("LEVERAGE", 7))
 
-        # Adaptive exits (ATR trail + break-even)
+        # Adaptive exits (better than fixed 3% at 7x)
         self.atr_mult = float(os.getenv("ATR_TRAIL_MULT", 2.5))  # chandelier-style
         self.be_atr_mult = float(os.getenv("BE_ATR_MULT", 1.0))
 
@@ -84,30 +80,27 @@ class GrockBot:
         self.risk = RiskManager(RiskConfig(
             max_risk_per_trade=float(os.getenv("MAX_RISK_PER_TRADE", 0.01)),
             max_daily_loss=float(os.getenv("MAX_DAILY_LOSS", 0.03)),
-            max_open_positions=int(os.getenv("MAX_OPEN_POSITIONS", 3)),
-            max_leverage=max_lev,
+            max_open_positions=int(os.getenv("MAX_OPEN_POSITIONS", 6)),
+            max_leverage=int(os.getenv("MAX_LEVERAGE", 10)),
         ))
         self.regime_detector = RegimeDetector()
         self.sentiment = XSentiment(self.state_dir)
 
-        # Strategy pools — proven trend-following families only (no RSI default).
+        # Strategy pools
         self.trend_pool = [
             DonchianBreakoutStrategy(20, sl_pct=0.05, tp_pct=0.15),
             DonchianBreakoutStrategy(55, sl_pct=0.06, tp_pct=0.18),
-            SMACrossStrategy(12, 50, sl_pct=0.05, tp_pct=0.12),
-            SMACrossStrategy(8, 50, sl_pct=0.05, tp_pct=0.12),
             EMATrendStrategy(12, 50, sl_pct=0.05, tp_pct=0.12),
-        ]
-        # Range: breakout/cross only — RSI mean reversion excluded (negative in long_term_core).
-        self.range_pool = [
-            DonchianBreakoutStrategy(20, sl_pct=0.05, tp_pct=0.12),
-            SMACrossStrategy(12, 50, sl_pct=0.05, tp_pct=0.12),
             SMACrossStrategy(8, 50, sl_pct=0.05, tp_pct=0.12),
+        ]
+        self.range_pool = [
+            RSIMeanReversionStrategy(14, 30, 70, sl_pct=0.03, tp_pct=0.06),
+            RSIMeanReversionStrategy(10, 25, 75, sl_pct=0.03, tp_pct=0.05),
+            DonchianBreakoutStrategy(20, sl_pct=0.05, tp_pct=0.12),  # breakouts still allowed
         ]
         self.highvol_pool = [
             DonchianBreakoutStrategy(20, sl_pct=0.07, tp_pct=0.14),
             SMACrossStrategy(12, 50, sl_pct=0.06, tp_pct=0.12),
-            DonchianBreakoutStrategy(55, sl_pct=0.08, tp_pct=0.16),
         ]
 
         self.positions = {}  # symbol -> Position
@@ -378,7 +371,7 @@ class GrockBot:
             logger.warning(f"Pagina telefono non avviata: {exc}")
         if self.is_paused():
             self.note_once("*", "PAUSA", "nuove entrate ferme, le uscite restano attive")
-        logger.info("Loop started — regime-aware + ATR trail + paper-safe defaults")
+        logger.info("Loop started — regime-aware + ATR trail + full compound")
         while True:
             try:
                 self.run_once()
