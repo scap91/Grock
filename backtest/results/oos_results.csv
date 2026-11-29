@@ -1,0 +1,9 @@
+total_trades,net_profit,win_rate,profit_factor,expectancy,max_drawdown,sharpe,avg_win,avg_loss,edge_score,strategy,params
+4,-294.97,25.0,0.181,-73.74,-3.66,-7.06,65.18,-120.05,0.0,bollinger_breakout,"period=20,std=1.8,sl=0.012,tp=0.025"
+4,-294.97,25.0,0.181,-73.74,-3.66,-7.06,65.18,-120.05,0.0,bollinger_breakout,"period=20,std=1.8,sl=0.015,tp=0.025"
+5,-74.82,40.0,0.776,-14.96,-3.28,-2.12,129.61,-111.34,0.0,rsi_mean_reversion,"period=14,os=30,ob=75,sl=0.012,tp=0.03"
+4,-307.3,25.0,0.058,-76.83,-5.19,-7.51,18.91,-108.74,0.0,rsi_mean_reversion,"period=10,os=30,ob=75,sl=0.012,tp=0.03"
+3,-218.86,0.0,0.0,-72.95,-2.51,-9.04,0.0,-72.95,0.0,rsi_mean_reversion,"period=14,os=25,ob=75,sl=0.012,tp=0.025"
+4,277.06,50.0,3.243,69.27,-1.65,7.62,200.3,-61.77,0.0,rsi_mean_reversion,"period=10,os=25,ob=75,sl=0.012,tp=0.025"
+6,-223.98,33.33,0.492,-37.33,-4.34,-6.77,108.64,-110.31,0.0,rsi_mean_reversion,"period=14,os=30,ob=70,sl=0.012,tp=0.025"
+5,193.05,60.0,1.849,38.61,-2.37,5.31,140.16,-113.72,0.0,rsi_mean_reversion,"period=10,os=30,ob=75,sl=0.012,tp=0.025"

@@ -1,0 +1,46 @@
+# Grock default settings
+# Aligned with long_term_core.csv / portfolio_summary.csv winners.
+# Paper-first: conservative leverage; raise only after walk-forward validation.
+
+exchange:
+  name: bitget
+  type: swap                 # USDT-M perpetual
+  default_type: swap
+
+symbols:
+  - BTC/USDT:USDT
+  - ETH/USDT:USDT
+  - SOL/USDT:USDT
+  - XRP/USDT:USDT
+  - DOGE/USDT:USDT
+  - AVAX/USDT:USDT
+
+# Validated edge in included backtests was on daily bars (not 15m).
+timeframes:
+  primary: 1d
+  higher: 1w
+  lower: 4h
+
+risk:
+  max_risk_per_trade: 0.01
+  max_daily_loss: 0.03
+  max_open_positions: 3
+  # Paper-safe default. Higher leverage scaled returns in leverage_sweep.csv
+  # but also amplifies liquidation/gap risk; keep ≤5 for paper.
+  max_leverage: 5
+  default_sl_pct: 0.015
+  default_tp_pct: 0.03
+  trailing_stop: true
+
+# Active path = positive long-term families only.
+# Excluded by default: rsi_mean_reversion, bollinger_breakout (negative net PnL
+# in long_term_core.csv). macd_momentum barely flat — research-only, not default.
+strategies:
+  active:
+    - donchian_breakout   # 20 & 55
+    - sma_cross           # 12/50 & 8/50
+    - ema_trend           # 12/50
+
+logging:
+  level: INFO
+  file: logs/grock.log
