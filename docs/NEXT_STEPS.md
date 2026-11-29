@@ -22,7 +22,7 @@ This note lists **validation work**, not claimed live edge. Defaults in the bot 
 
 ## 4. Paper path before live
 
-- Run paper with current defaults (`MODE=paper`, `TIMEFRAME=1d`, `LEVERAGE=3`, `MAX_OPEN_POSITIONS=3`).
+- Run paper with current defaults (`MODE=paper`, `PAPER_BALANCE=1000`, `TIMEFRAME=1d`, `LEVERAGE=3`, `MAX_OPEN_POSITIONS=3`).
 - Compare paper fills and drawdowns to portfolio CSVs — expect divergence.
 - Only then consider raising leverage toward `MAX_LEVERAGE` (still ≤5 in config).
 

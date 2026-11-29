@@ -52,7 +52,7 @@ class BitgetClient:
 
     def fetch_balance(self):
         if self.mode == "paper":
-            return {"USDT": {"free": float(os.getenv("PAPER_BALANCE", 10000)), "total": float(os.getenv("PAPER_BALANCE", 10000))}}
+            return {"USDT": {"free": float(os.getenv("PAPER_BALANCE", 1000)), "total": float(os.getenv("PAPER_BALANCE", 1000))}}
         return self.exchange.fetch_balance()
 
     def set_leverage(self, symbol: str, leverage: int):

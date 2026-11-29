@@ -44,13 +44,15 @@ st.markdown("""
 
 
 def generate_mock_equity(days=30):
-    """Mock equity curve for demo"""
+    """Mock equity curve for demo (paper starting balance = 1000 USDT)"""
     dates = pd.date_range(end=datetime.now(), periods=days*24, freq="H")
-    equity = 10000
+    equity = float(os.getenv("PAPER_BALANCE", 1000))
+    floor = equity * 0.8
+    step = max(8.0, equity * 0.01)
     data = []
     for d in dates:
-        equity += random.uniform(-80, 120)
-        data.append({"timestamp": d, "equity": max(8000, equity)})
+        equity += random.uniform(-step, step * 1.5)
+        data.append({"timestamp": d, "equity": max(floor, equity)})
     return pd.DataFrame(data)
 
 
